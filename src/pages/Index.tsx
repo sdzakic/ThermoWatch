@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import { StatusHeader } from "@/components/heating/StatusHeader";
-import { HeatingSystemDiagram } from "@/components/heating/HeatingSystemDiagram";
+import { SystemOverview } from "@/components/heating/SystemOverview";
 import { TemperatureChart } from "@/components/heating/TemperatureChart";
 import { SystemLog } from "@/components/heating/SystemLog";
 import { PumpStatus } from "@/components/heating/PumpStatus";
@@ -73,10 +73,15 @@ const Index = () => {
 
   const status = parseBoilerStatus(instData.params);
 
-  const isFresh = lastUpdate !== null && now - lastUpdate.getTime() <= STALE_AFTER_MS;
-  const formattedLastUpdate = lastUpdate
-    ? formatDistanceToNow(lastUpdate, { addSuffix: true, locale: dateLocale })
-    : t("common.unknown");
+  // Fresh only if our poller ran recently AND the boiler itself reported recently:
+  // the portal keeps serving old values when the boiler's WiFi box is offline.
+  const lastSeen =
+    lastUpdate === null ? null : Math.min(lastUpdate.getTime(), status.lastReport ?? lastUpdate.getTime());
+  const isFresh = lastSeen !== null && now - lastSeen <= STALE_AFTER_MS;
+  const formattedLastUpdate =
+    lastSeen !== null
+      ? formatDistanceToNow(lastSeen, { addSuffix: true, locale: dateLocale })
+      : t("common.unknown");
   const staleMinutes = Math.round(STALE_AFTER_MS / 60_000);
 
   return (
@@ -90,38 +95,18 @@ const Index = () => {
 
       <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
         <div className="max-w-7xl mx-auto space-y-6">
-          {/* Top row: System diagram and chart */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <HeatingSystemDiagram
-              boilerTemp={status.boilerTemp}
-              flueGasTemp={status.flueGasTemp}
-              bufferTankTopTemp={status.bufferTopTemp}
-              bufferTankBottomTemp={status.bufferBottomTemp}
-              radiatorSupplyTemp={status.radiatorSupplyTemp}
-              radiatorReturnTemp={status.radiatorReturnTemp}
-              roomTemp={status.roomTemp}
-              roomTempSetting={status.roomTempSetting}
-              roomTempCorrection={status.roomTempCorrection}
-              boilerState={status.boilerState}
-              isBoilerRunning={status.isBoilerRunning}
-              isPump1Running={status.isPump1Running}
-              isPump2Running={status.isPump2Running}
-              fanSpeed={status.fanSpeed}
-              oxygenLevel={status.oxygenLevel}
-            />
+          <SystemOverview status={status} points={points} rangeLabel={t(`chart.range.${timeRange}`)} />
 
-            <TemperatureChart
-              points={points}
-              rangeStart={rangeStart}
-              rangeEnd={rangeEnd}
-              timeRange={timeRange}
-              onTimeRangeChange={setTimeRange}
-              loading={historyLoading}
-              error={historyError}
-            />
-          </div>
+          <TemperatureChart
+            points={points}
+            rangeStart={rangeStart}
+            rangeEnd={rangeEnd}
+            timeRange={timeRange}
+            onTimeRangeChange={setTimeRange}
+            loading={historyLoading}
+            error={historyError}
+          />
 
-          {/* Bottom row: Log and Pump status */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <SystemLog events={logEvents} />
 

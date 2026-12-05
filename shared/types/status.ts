@@ -29,7 +29,7 @@ export interface StatusParams {
     // ── Boiler operating state ──────────────────────────────────────────
     /** Current boiler state code, e.g. "GLW2" (glowing/ember phase 2) */
     B_STATE: StatusParam;
-    /** Fan speed or on/off status (0 = off) */
+    /** Fan speed in rpm (0 = off), e.g. "2460" */
     B_fan: StatusParam;
     /** Fuel level or hopper level sensor (0 = empty or not available) */
     B_lvl: StatusParam;
@@ -39,9 +39,9 @@ export interface StatusParams {
     // ── Boiler temperatures ─────────────────────────────────────────────
     /** Boiler water temperature (Tk = Temperatura kotla), e.g. "70.9" °C */
     B_Tk1: StatusParam;
-    /** Flue gas / exhaust temperature (Tlo = Temperatura ložišta), e.g. "102" °C */
+    /** Firebox / combustion chamber temperature (Tlo = Temperatura ložišta), e.g. "250" °C */
     B_Tlo1: StatusParam;
-    /** Boiler feed temperature (Tdpl = Temperatura dovodnog polaznog leda), e.g. "48" °C */
+    /** Flue gas temperature (Tdpl = Temperatura dimnih plinova), e.g. "112" °C */
     B_Tdpl1: StatusParam;
     /** Accumulation tank top temperature (Tak1_1), e.g. "66" °C */
     B_Tak1_1: StatusParam;
@@ -159,7 +159,7 @@ export interface StatusParams {
     SE01: StatusParam;
 
     // ── Warning / notification codes ────────────────────────────────────
-    /** Warning/notification code 1 — hex-encoded event, e.g. "N699A5E4C" */
+    /** Warning register — flag letter (P/N) + hex unix time of the change, e.g. "N699A5E4C" */
     W11: StatusParam;
     /** Warning/notification code 2 — hex-encoded event, e.g. "P699A1CFF" */
     W12: StatusParam;

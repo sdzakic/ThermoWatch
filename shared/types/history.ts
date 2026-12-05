@@ -21,16 +21,22 @@ export const SENSOR_NOT_CONNECTED = -55;
 export const HISTORY_NUMERIC_FIELDS = {
     /** Boiler water temperature (°C) */
     tk: "B_Tk1",
-    /** Flue gas temperature (°C) */
+    /** Firebox / combustion chamber temperature (°C) */
     tlo: "B_Tlo1",
+    /** Flue gas temperature (°C) */
+    tdpl: "B_Tdpl1",
     /** Buffer tank top (°C) */
     tak1: "B_Tak1_1",
     /** Buffer tank bottom (°C) */
     tak2: "B_Tak2_1",
     /** Room temperature, circuit 1 (°C) */
     tsob: "C1B_Tsob1",
-    /** Fan (%) */
+    /** Fan speed (rpm) */
     fan: "B_fan",
+    /** Primary air (%) */
+    pri: "B_priS",
+    /** Secondary air (%) */
+    sec: "B_secS",
     /** Oxygen / lambda (%) */
     oxy: "B_Oxy1",
 } as const;

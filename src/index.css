@@ -383,3 +383,111 @@
     box-shadow: 0 0 40px -10px hsl(var(--heating) / 0.6);
   }
 }
+/* ── System overview diagram ───────────────────────────────────────── */
+.so-hot {
+  cursor: pointer;
+  outline: none;
+}
+
+.so-hot .so-ring {
+  fill: hsl(var(--primary) / 0.07);
+  stroke: hsl(var(--primary) / 0.55);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.so-hot:hover .so-ring {
+  opacity: 0.45;
+}
+
+.so-hot:focus-visible .so-ring,
+.so-hot[aria-pressed="true"] .so-ring {
+  opacity: 1;
+}
+
+.so-flow {
+  stroke-dasharray: 4 16;
+  animation: so-flow 0.9s linear infinite;
+}
+
+.so-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: so-flicker 1.3s ease-in-out infinite alternate;
+}
+
+.so-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 1s linear infinite;
+}
+
+.so-smoke {
+  opacity: 0;
+  animation: so-smoke 3.3s ease-out infinite;
+}
+
+.so-pulse {
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+.so-fade {
+  animation: so-fade 0.25s ease-out;
+}
+
+@keyframes so-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@keyframes so-flicker {
+  0% {
+    transform: scale(1, 0.9) skewX(-3deg);
+  }
+
+  50% {
+    transform: scale(0.94, 1.06) skewX(3deg);
+  }
+
+  100% {
+    transform: scale(1.04, 0.96) skewX(-1deg);
+  }
+}
+
+@keyframes so-smoke {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+
+  25% {
+    opacity: 0.35;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(10px, -34px) scale(1.8);
+  }
+}
+
+@keyframes so-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .so-flow,
+  .so-flame,
+  .so-spin,
+  .so-smoke,
+  .so-pulse,
+  .so-fade {
+    animation: none;
+  }
+}

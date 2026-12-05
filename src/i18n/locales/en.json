@@ -76,7 +76,8 @@
             "6h": "6 hours",
             "24h": "24 hours",
             "7d": "7 days"
-        }
+        },
+        "firebox": "Firebox"
     },
     "log": {
         "systemEvents": "System Events",
@@ -143,5 +144,42 @@
     "header": {
         "livingRoom": "Living Room",
         "smartHeatingControl": "Smart Heating Control"
+    },
+    "overview": {
+        "boiler": "Boiler",
+        "buffer": "Buffer",
+        "heating": "Heating",
+        "pumps": "Pumps",
+        "details": "Details",
+        "state": "State",
+        "burning": "Burning",
+        "off": "Off",
+        "boilerWater": "Boiler water",
+        "firebox": "Firebox",
+        "flueGas": "Flue gas",
+        "oxygen": "Oxygen (O₂)",
+        "fan": "Fan",
+        "primaryAir": "Primary air",
+        "secondaryAir": "Secondary air",
+        "power": "Rated power",
+        "bufferTop": "Top",
+        "bufferBottom": "Bottom",
+        "spread": "Spread",
+        "charge": "Charge (estimate)",
+        "chargeShort": "charge",
+        "chargeHint": "Estimated from the mean of both sensors between {{empty}} °C (empty) and {{full}} °C (full).",
+        "room": "Room",
+        "target": "Target",
+        "circuit": "Heating circuit",
+        "mode": "Mode",
+        "day": "Day",
+        "night": "Night",
+        "flowSetpoint": "Flow setpoint",
+        "flowTemp": "Flow temperature",
+        "outdoor": "Outdoor",
+        "demand": "demand",
+        "warningSince": "{{code}} since {{time}}",
+        "warningHint": "Raw value: {{raw}}",
+        "below": "{{delta}}° below target"
     }
 }

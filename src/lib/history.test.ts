@@ -17,7 +17,7 @@ const MIN = 60_000;
 function point(t: number, overrides: Partial<HistoryPoint> = {}): HistoryPoint {
   return {
     t,
-    tk: 60, tlo: 120, tak1: 70, tak2: 50, tsob: 21, fan: 0, oxy: 9,
+    tk: 60, tlo: 120, tak1: 70, tak2: 50, tsob: 21, fan: 0, oxy: 9, tdpl: 90, pri: 50, sec: 5,
     p1: 0, p2: 0, p3: null, pc1: null,
     state: "OFF", se00: "0", se01: "0",
     ...overrides,
@@ -63,12 +63,12 @@ describe("shared history mapping", () => {
 
 describe("parseBoilerStatus", () => {
   it("returns null (not 0) for disconnected sensors", () => {
-    const s = parseBoilerStatus({ B_Tk1: p("65"), B_Tptv1: p("-55"), B_STATE: p("OFF") });
+    const s = parseBoilerStatus({ B_Tk1: p("65"), B_Tpov1: p("-55"), B_STATE: p("OFF") });
     expect(s.boilerTemp).toBe(65);
-    expect(s.radiatorReturnTemp).toBeNull();
+    expect(s.dhwTemp).toBeNull();
     expect(s.roomTemp).toBeNull();
     expect(s.isBoilerRunning).toBe(false);
-    expect(formatValue(s.radiatorReturnTemp)).toBe("—");
+    expect(formatValue(s.dhwTemp)).toBe("—");
   });
 });
 

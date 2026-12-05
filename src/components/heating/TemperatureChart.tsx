@@ -56,7 +56,7 @@ export function TemperatureChart({
   const rows = useMemo(() => buildChartRows(points), [points]);
   const hasRoom = useMemo(() => rows.some((r) => r.tsob !== null), [rows]);
   const hasData = useMemo(
-    () => rows.some((r) => r.tk !== null || r.tlo !== null || r.tak1 !== null || r.tak2 !== null || r.tsob !== null),
+    () => rows.some((r) => r.tk !== null || r.tlo !== null || r.tdpl !== null || r.tak1 !== null || r.tak2 !== null || r.tsob !== null),
     [rows]
   );
 
@@ -184,8 +184,20 @@ export function TemperatureChart({
                 yAxisId="left"
                 type="monotone"
                 dataKey="tlo"
-                name={t("chart.flueGas")}
+                name={t("chart.firebox")}
                 stroke="hsl(var(--destructive))"
+                strokeWidth={1.5}
+                dot={false}
+                activeDot={{ r: 4 }}
+                connectNulls={false}
+                isAnimationActive={false}
+              />
+              <Line
+                yAxisId="left"
+                type="monotone"
+                dataKey="tdpl"
+                name={t("chart.flueGas")}
+                stroke="hsl(var(--muted-foreground))"
                 strokeWidth={1.5}
                 dot={false}
                 activeDot={{ r: 4 }}

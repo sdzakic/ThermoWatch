@@ -76,7 +76,8 @@
             "6h": "6 sati",
             "24h": "24 sata",
             "7d": "7 dana"
-        }
+        },
+        "firebox": "Ložište"
     },
     "log": {
         "systemEvents": "Sistemski događaji",
@@ -143,5 +144,42 @@
     "header": {
         "livingRoom": "Dnevni boravak",
         "smartHeatingControl": "Pametno upravljanje grijanjem"
+    },
+    "overview": {
+        "boiler": "Kotao",
+        "buffer": "Spremnik",
+        "heating": "Grijanje",
+        "pumps": "Pumpe",
+        "details": "Detalji",
+        "state": "Stanje",
+        "burning": "Gori",
+        "off": "Ugašen",
+        "boilerWater": "Voda u kotlu",
+        "firebox": "Ložište",
+        "flueGas": "Dimni plinovi",
+        "oxygen": "Kisik (O₂)",
+        "fan": "Ventilator",
+        "primaryAir": "Primarni zrak",
+        "secondaryAir": "Sekundarni zrak",
+        "power": "Nazivna snaga",
+        "bufferTop": "Vrh",
+        "bufferBottom": "Dno",
+        "spread": "Razlika",
+        "charge": "Napunjenost (procjena)",
+        "chargeShort": "napunjenost",
+        "chargeHint": "Procjena iz srednje vrijednosti oba osjetnika između {{empty}} °C (prazno) i {{full}} °C (puno).",
+        "room": "Soba",
+        "target": "Cilj",
+        "circuit": "Krug grijanja",
+        "mode": "Režim",
+        "day": "Dan",
+        "night": "Noć",
+        "flowSetpoint": "Zadana temp. polaza",
+        "flowTemp": "Temperatura polaza",
+        "outdoor": "Vanjska",
+        "demand": "zahtjev",
+        "warningSince": "{{code}} od {{time}}",
+        "warningHint": "Sirova vrijednost: {{raw}}",
+        "below": "{{delta}}° ispod cilja"
     }
 }

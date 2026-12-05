@@ -6,7 +6,8 @@ import en from "@/i18n/locales/en.json";
 import { TemperatureChart } from "./TemperatureChart";
 import { PumpStatus } from "./PumpStatus";
 import { SystemLog } from "./SystemLog";
-import { HeatingSystemDiagram } from "./HeatingSystemDiagram";
+import { SystemOverview } from "./SystemOverview";
+import { parseBoilerStatus } from "@/lib/boilerStatus";
 import { StatusHeader } from "./StatusHeader";
 import { buildPumpTimelines, deriveLogEvents, type HistoryPoint } from "@/lib/history";
 
@@ -17,7 +18,7 @@ const base = Date.UTC(2026, 11, 1, 12, 0);
 
 const points: HistoryPoint[] = Array.from({ length: 12 }, (_, i) => ({
   t: base + i * 5 * MIN,
-  tk: 60 + i, tlo: i % 4 === 0 ? null : 120, tak1: 70, tak2: 50, tsob: 21.3, fan: 30, oxy: 9,
+  tk: 60 + i, tlo: i % 4 === 0 ? null : 120, tak1: 70, tak2: 50, tsob: 21.3, fan: 30, oxy: 9, tdpl: 90, pri: 50, sec: 5,
   p1: (i % 2) as 0 | 1, p2: 0, p3: null, pc1: null,
   state: i < 6 ? "OFF" : "GLW2", se00: "0", se01: i > 8 ? "2000000" : "0",
 }));
@@ -50,18 +51,26 @@ describe("heating panels", () => {
     expect(screen.getByText(/SE01 = 2000000/)).toBeInTheDocument();
   });
 
-  it("shows — for disconnected sensors in the diagram", () => {
-    render(
-      <HeatingSystemDiagram
-        boilerTemp={65} flueGasTemp={null} bufferTankTopTemp={70} bufferTankBottomTemp={50}
-        radiatorSupplyTemp={null} radiatorReturnTemp={null} roomTemp={null} roomTempSetting={22}
-        roomTempCorrection={null} boilerState="GLW2" isBoilerRunning isPump1Running={false}
-        isPump2Running={false} fanSpeed={null} oxygenLevel={9}
-      />
-    );
-    expect(screen.getByText("65°C")).toBeInTheDocument();
-    expect(screen.getAllByText("—").length).toBeGreaterThan(3);
-    expect(screen.getByText("GLW2")).toBeInTheDocument();
+  it("renders the overview from raw params and switches detail tabs", () => {
+    const v = (x: string) => ({ v: x, ut: "2026-12-05 23:20:19" });
+    const status = parseBoilerStatus({
+      B_STATE: v("SP2"), B_Tk1: v("68.9"), B_Tlo1: v("250"), B_Tdpl1: v("112"), B_Tak1_1: v("61"), B_Tak2_1: v("51"),
+      B_fan: v("2460"), B_Oxy1: v("12.6"), B_P1: v("1"), B_P3: v("1"), C1B_Tsob: v("23"), C1B_kor: v("4.6"),
+      C1B_Tsob1: v("26"), C1B_Tpol1: v("-55"), W11: v("P6B14A86E"), W12: v("N6B1467AF"),
+    });
+    expect(status.flowTemp).toBeNull();
+    expect(status.roomTarget).toBeCloseTo(27.6);
+    expect(status.warnings.filter((w) => w.active).map((w) => w.code)).toEqual(["W11"]);
+    expect(status.lastReport).toBe(Date.UTC(2026, 11, 5, 23, 20, 19));
+
+    render(<SystemOverview status={status} points={points} rangeLabel="1 hour" />);
+    expect(screen.getAllByText("SP2").length).toBeGreaterThan(0);
+    expect(screen.getByText("2460 rpm", { selector: "dd" })).toBeInTheDocument();
+    expect(screen.getByText(/W11 since/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Buffer" }));
+    expect(screen.getByText("≈ 47 %")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Heating" }));
+    expect(screen.getByText("Flow setpoint")).toBeInTheDocument();
   });
 
   it("shows stale state in the header", () => {
