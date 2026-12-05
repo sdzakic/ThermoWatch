@@ -3,10 +3,14 @@ import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { InstallationStatusResponse } from "@shared/types/status";
 
+export type BoilerDataError = "noDataYet" | "loadFailed";
+
 export function useBoilerData() {
     const [data, setData] = useState<InstallationStatusResponse | null>(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    /** i18n key under "index." */
+    const [error, setError] = useState<BoilerDataError | null>(null);
+    /** Time of the latest poll, or null if unknown */
     const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
 
     useEffect(() => {
@@ -18,21 +22,18 @@ export function useBoilerData() {
                     const docData = docSnap.data();
                     setData(docData.statusData as InstallationStatusResponse);
 
-                    if (docData.timestamp) {
-                        setLastUpdate(new Date(docData.timestamp));
-                    } else {
-                        setLastUpdate(new Date());
-                    }
+                    const parsed = docData.timestamp ? new Date(docData.timestamp) : null;
+                    setLastUpdate(parsed && !isNaN(parsed.getTime()) ? parsed : null);
 
                     setError(null);
                 } else {
-                    setError("No boiler data available yet.");
+                    setError("noDataYet");
                 }
                 setLoading(false);
             },
             (err) => {
                 console.error("Error fetching boiler data:", err);
-                setError("Failed to fetch boiler data. Please ensure you are logged in.");
+                setError("loadFailed");
                 setLoading(false);
             }
         );

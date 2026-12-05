@@ -8,7 +8,11 @@
         "offline": "Offline",
         "error": "Error",
         "target": "Target",
-        "loading": "Loading..."
+        "loading": "Loading...",
+        "unknown": "Unknown",
+        "stale": "Stale data",
+        "ongoing": "ongoing",
+        "noData": "No data"
     },
     "login": {
         "title": "ThermoWatch",
@@ -25,7 +29,10 @@
         "loadingBoilerData": "Loading boiler data...",
         "dataFormatError": "Data format error",
         "invalidDataFormat": "Invalid data format from boiler.",
-        "updated": "Updated {{time}}"
+        "updated": "Updated {{time}}",
+        "noDataYet": "No boiler data available yet.",
+        "loadFailed": "Failed to fetch boiler data. Please ensure you are logged in.",
+        "historyLoadFailed": "Failed to load history."
     },
     "notFound": {
         "title": "404",
@@ -34,7 +41,10 @@
     },
     "statusHeader": {
         "justNow": "Just now",
-        "updated": "Updated:"
+        "updated": "Updated:",
+        "enterFullscreen": "Enter full screen",
+        "exitFullscreen": "Exit full screen",
+        "staleHint": "No new reading for more than {{minutes}} minutes"
     },
     "diagram": {
         "systemOverview": "System Overview",
@@ -45,28 +55,57 @@
         "roomTemp": "Room Temp",
         "needed": "needed",
         "hot": "Hot",
-        "return": "Return"
+        "return": "Return",
+        "flueGas": "Flue gas",
+        "running": "Running",
+        "notRunning": "Off",
+        "stateHint": "Boiler state code (B_STATE): {{state}}"
     },
     "chart": {
         "temperatureHistory": "Temperature History",
         "boiler": "Boiler",
         "bufferTop": "Buffer (top)",
         "bufferBottom": "Buffer (bottom)",
-        "room": "Room"
+        "room": "Room",
+        "flueGas": "Flue gas",
+        "roomRightAxis": "Room (right axis)",
+        "loading": "Loading history…",
+        "collecting": "Collecting data… The first readings will appear within a few minutes.",
+        "range": {
+            "1h": "1 hour",
+            "6h": "6 hours",
+            "24h": "24 hours",
+            "7d": "7 days"
+        }
     },
     "log": {
         "systemEvents": "System Events",
         "allEvents": "All events",
-        "errorsOnly": "Errors only",
-        "warnings": "Warnings",
         "code": "Code",
         "description": "Description",
         "start": "Start",
         "end": "End",
-        "viewAll": "View all {{count}} events"
+        "viewAll": "View all {{count}} events",
+        "filter": "Filter events",
+        "serviceCodes": "Service codes",
+        "stateChanges": "Boiler state",
+        "burnStarted": "Burn started ({{from}} → {{to}})",
+        "burnEnded": "Burn ended ({{from}} → {{to}})",
+        "stateChanged": "State changed ({{from}} → {{to}})",
+        "codeActive": "{{register}} = {{value}} (code not decoded)",
+        "noEvents": "No events in the selected range.",
+        "showLess": "Show less"
     },
     "pump": {
-        "pumpActivity": "Pump Activity"
+        "pumpActivity": "Pump Activity",
+        "noPumps": "No pump data in the selected range.",
+        "onShare": "on {{percent}}% of the time",
+        "names": {
+            "p1": "Pump P1",
+            "p2": "Pump P2",
+            "p3": "Pump P3",
+            "pc1": "Heating circuit 1 pump"
+        }
     },
     "furnace": {
         "furnaceStatus": "Furnace Status",

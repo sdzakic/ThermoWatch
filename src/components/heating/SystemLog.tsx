@@ -1,101 +1,101 @@
-import { AlertTriangle, Info, CheckCircle } from "lucide-react";
+import { useState } from "react";
+import { AlertTriangle, Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
-
-interface LogEntry {
-  id: string;
-  timestamp: string;
-  type: "error" | "warning" | "info";
-  code: string;
-  description: string;
-  startTime?: string;
-  endTime?: string;
-}
+import type { LogEvent, LogEventKind } from "@/lib/history";
+import { formatDateTime } from "@/lib/format";
 
 interface SystemLogProps {
-  entries: LogEntry[];
+  events: LogEvent[];
   maxEntries?: number;
 }
 
-export function SystemLog({ entries, maxEntries = 6 }: SystemLogProps) {
-  const displayEntries = entries.slice(0, maxEntries);
+type LogFilter = "all" | LogEventKind;
+
+export function SystemLog({ events, maxEntries = 6 }: SystemLogProps) {
   const { t } = useTranslation();
+  const [filter, setFilter] = useState<LogFilter>("all");
+  const [showAll, setShowAll] = useState(false);
 
-  const getIcon = (type: LogEntry["type"]) => {
-    switch (type) {
-      case "error":
-        return <AlertTriangle className="w-4 h-4 text-destructive" />;
-      case "warning":
-        return <AlertTriangle className="w-4 h-4 text-heating" />;
-      case "info":
-        return <Info className="w-4 h-4 text-primary" />;
-    }
-  };
+  const filtered = filter === "all" ? events : events.filter((e) => e.kind === filter);
+  const displayEntries = showAll ? filtered : filtered.slice(0, maxEntries);
 
-  const getRowClass = (type: LogEntry["type"], index: number) => {
-    const base = index === 0 ? "bg-opacity-20" : "";
-    switch (type) {
-      case "error":
-        return `${base} ${index === 0 ? "bg-destructive/10 border-l-2 border-destructive" : ""}`;
-      case "warning":
-        return `${base} ${index === 0 ? "bg-heating/10 border-l-2 border-heating" : ""}`;
-      default:
-        return "";
-    }
-  };
+  const describe = (event: LogEvent) =>
+    event.kind === "state"
+      ? t(`log.${event.variant}`, { from: event.from, to: event.to })
+      : t("log.codeActive", { register: event.code, value: event.value });
+
+  const getIcon = (event: LogEvent) =>
+    event.kind === "code" ? (
+      <AlertTriangle className="w-4 h-4 text-heating" />
+    ) : (
+      <Info className="w-4 h-4 text-primary" />
+    );
+
+  const getRowClass = (event: LogEvent) =>
+    event.kind === "code" && event.end === null ? "bg-heating/10 border-l-2 border-heating" : "";
 
   return (
     <div className="glass-card p-4 sm:p-6">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-sm font-medium text-muted-foreground">{t("log.systemEvents")}</h3>
         <div className="flex items-center gap-2">
-          <select className="text-xs bg-secondary/50 border-none rounded px-2 py-1 text-foreground">
-            <option>{t("log.allEvents")}</option>
-            <option>{t("log.errorsOnly")}</option>
-            <option>{t("log.warnings")}</option>
+          <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value as LogFilter)}
+            aria-label={t("log.filter")}
+            className="text-xs bg-secondary/50 border-none rounded px-2 py-1 text-foreground"
+          >
+            <option value="all">{t("log.allEvents")}</option>
+            <option value="code">{t("log.serviceCodes")}</option>
+            <option value="state">{t("log.stateChanges")}</option>
           </select>
         </div>
       </div>
 
-      {/* Log table */}
-      <div className="overflow-x-auto -mx-4 sm:mx-0">
-        <table className="w-full text-xs">
-          <thead>
-            <tr className="border-b border-border">
-              <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("log.code")}</th>
-              <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("log.description")}</th>
-              <th className="text-left py-2 px-3 text-muted-foreground font-medium hidden sm:table-cell">{t("log.start")}</th>
-              <th className="text-left py-2 px-3 text-muted-foreground font-medium hidden sm:table-cell">{t("log.end")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {displayEntries.map((entry, index) => (
-              <tr
-                key={entry.id}
-                className={`border-b border-border/50 hover:bg-secondary/30 transition-colors ${getRowClass(entry.type, index)}`}
-              >
-                <td className="py-2 px-3">
-                  <div className="flex items-center gap-2">
-                    {getIcon(entry.type)}
-                    <span className="font-mono text-foreground">{entry.code}</span>
-                  </div>
-                </td>
-                <td className="py-2 px-3 text-foreground">{entry.description}</td>
-                <td className="py-2 px-3 text-muted-foreground hidden sm:table-cell font-mono">
-                  {entry.startTime || "-"}
-                </td>
-                <td className="py-2 px-3 text-muted-foreground hidden sm:table-cell font-mono">
-                  {entry.endTime || "-"}
-                </td>
+      {displayEntries.length === 0 ? (
+        <p className="py-8 text-center text-sm text-muted-foreground">{t("log.noEvents")}</p>
+      ) : (
+        <div className="overflow-x-auto -mx-4 sm:mx-0">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("log.code")}</th>
+                <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("log.description")}</th>
+                <th className="text-left py-2 px-3 text-muted-foreground font-medium hidden sm:table-cell">{t("log.start")}</th>
+                <th className="text-left py-2 px-3 text-muted-foreground font-medium hidden sm:table-cell">{t("log.end")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {displayEntries.map((event) => (
+                <tr
+                  key={event.id}
+                  className={`border-b border-border/50 hover:bg-secondary/30 transition-colors ${getRowClass(event)}`}
+                >
+                  <td className="py-2 px-3">
+                    <div className="flex items-center gap-2">
+                      {getIcon(event)}
+                      <span className="font-mono text-foreground">{event.code}</span>
+                    </div>
+                  </td>
+                  <td className="py-2 px-3 text-foreground">{describe(event)}</td>
+                  <td className="py-2 px-3 text-muted-foreground hidden sm:table-cell font-mono">
+                    {event.startedBeforeRange ? "≤ " : ""}
+                    {formatDateTime(event.start)}
+                  </td>
+                  <td className="py-2 px-3 text-muted-foreground hidden sm:table-cell font-mono">
+                    {event.end !== null ? formatDateTime(event.end) : t("common.ongoing")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
-      {entries.length > maxEntries && (
+      {filtered.length > maxEntries && (
         <div className="mt-3 text-center">
-          <button className="text-xs text-primary hover:underline">
-            {t("log.viewAll", { count: entries.length })}
+          <button onClick={() => setShowAll(!showAll)} className="text-xs text-primary hover:underline">
+            {showAll ? t("log.showLess") : t("log.viewAll", { count: filtered.length })}
           </button>
         </div>
       )}

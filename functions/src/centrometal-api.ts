@@ -108,40 +108,6 @@ export async function fetchInstallationId(cookie: string): Promise<number | null
     return null;
 }
 
-export async function fetchTrafficData(cookie: string, installationId: number | string): Promise<unknown | null> {
-    const trafficPayload = {
-        "params": [
-            { "name": "B_Tk1", "color": "#ff0000", "curveType": "function" },
-            { "name": "B_Tak1_1", "color": "#ff0080", "curveType": "function" },
-            { "name": "B_Tak2_1", "color": "#8000ff", "curveType": "function" },
-            { "name": "B_Tlo1", "color": "#800040", "curveType": "function" },
-            { "name": "B_Tdpl1", "color": "#ff8000", "curveType": "function" }
-        ],
-        "interval": "30"
-    };
-
-    const trafficRes = await fetch(`${BASE_URL}/wdata/data/multi/traffic/${installationId}`, {
-        method: 'POST',
-        headers: {
-            ...baseHeaders,
-            'Content-Type': 'application/json;charset=UTF-8',
-            'Cookie': cookie
-        },
-        body: JSON.stringify(trafficPayload),
-        redirect: 'manual'
-    });
-
-    if (trafficRes.status >= 300 && trafficRes.status < 400) {
-        return null;
-    }
-
-    if (!trafficRes.ok) {
-        return null;
-    }
-
-    return await trafficRes.json();
-}
-
 export async function fetchInstallationStatus(cookie: string, installationId: number | string): Promise<InstallationStatusResponse | null> {
     const statusRes = await fetch(`${BASE_URL}/wdata/data/installation-status-all`, {
         method: 'POST',
@@ -162,7 +128,22 @@ export async function fetchInstallationStatus(cookie: string, installationId: nu
         return null;
     }
 
-    return await statusRes.json();
+    // An expired session may also answer 200 with an HTML page or an empty object.
+    let body: unknown;
+    try {
+        body = await statusRes.json();
+    } catch {
+        logger.info("Status response was not JSON; treating session as expired.");
+        return null;
+    }
+
+    const status = body as InstallationStatusResponse | null;
+    if (!status || typeof status !== "object" || !status[String(installationId)]?.params) {
+        logger.info("Status response did not contain installation params; treating session as expired.");
+        return null;
+    }
+
+    return status;
 }
 
 // Re-export shared types so downstream consumers don't need to change imports
@@ -171,7 +152,9 @@ export type { InstallationStatusResponse, InstallationStatus, InstallationInfo, 
 // ── High-level orchestrator ─────────────────────────────────────────────
 
 /**
- * Authenticates (with session caching) and fetches both traffic + status data.
+ * Authenticates (with session caching) and fetches the installation status.
+ * A failed status fetch (3xx/non-OK/invalid body) with a cached cookie is treated
+ * as an expired session and triggers a fresh login.
  * Uses a two-level cache: in-memory (L1) for warm instances, Firestore (L2)
  * for persistence across cold starts. Re-login only happens when the cookie
  * is expired or missing.
@@ -203,16 +186,12 @@ export async function getBoilerDataWithAuth(
         }
 
         if (instId) {
-            const [trafficData, statusData] = await Promise.all([
-                fetchTrafficData(cachedSessionCookie, instId),
-                fetchInstallationStatus(cachedSessionCookie, instId)
-            ]);
-            if (trafficData && statusData) {
+            const statusData = await fetchInstallationStatus(cachedSessionCookie, instId);
+            if (statusData) {
                 cachedInstallationId = instId;
                 logger.info("Cached session cookie was successful");
                 return {
-                    trafficData: trafficData as unknown,
-                    statusData: statusData as InstallationStatusResponse,
+                    statusData,
                     installationId: instId,
                     fromCache: true
                 };
@@ -250,18 +229,14 @@ export async function getBoilerDataWithAuth(
     await saveCachedSession(cachedSessionCookie, instId);
 
     // 5. Fetch data with new session
-    const [trafficData, statusData] = await Promise.all([
-        fetchTrafficData(cachedSessionCookie, instId),
-        fetchInstallationStatus(cachedSessionCookie, instId)
-    ]);
+    const statusData = await fetchInstallationStatus(cachedSessionCookie, instId);
 
-    if (!trafficData || !statusData) {
-        throw new Error("Successfully logged in, but failed to fetch data.");
+    if (!statusData) {
+        throw new Error("Successfully logged in, but failed to fetch status data.");
     }
 
     return {
-        trafficData: trafficData as unknown,
-        statusData: statusData as InstallationStatusResponse,
+        statusData,
         installationId: instId,
         fromCache: false
     };

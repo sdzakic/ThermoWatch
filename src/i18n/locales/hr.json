@@ -8,7 +8,11 @@
         "offline": "Izvan mreže",
         "error": "Greška",
         "target": "Cilj",
-        "loading": "Učitavanje..."
+        "loading": "Učitavanje...",
+        "unknown": "Nepoznato",
+        "stale": "Zastarjeli podaci",
+        "ongoing": "u tijeku",
+        "noData": "Nema podataka"
     },
     "login": {
         "title": "ThermoWatch",
@@ -25,7 +29,10 @@
         "loadingBoilerData": "Učitavanje podataka kotla...",
         "dataFormatError": "Greška formata podataka",
         "invalidDataFormat": "Neispravni podaci iz kotla.",
-        "updated": "Ažurirano {{time}}"
+        "updated": "Ažurirano {{time}}",
+        "noDataYet": "Još nema podataka o kotlu.",
+        "loadFailed": "Dohvaćanje podataka kotla nije uspjelo. Provjerite jeste li prijavljeni.",
+        "historyLoadFailed": "Učitavanje povijesti nije uspjelo."
     },
     "notFound": {
         "title": "404",
@@ -34,7 +41,10 @@
     },
     "statusHeader": {
         "justNow": "Upravo sada",
-        "updated": "Ažurirano:"
+        "updated": "Ažurirano:",
+        "enterFullscreen": "Prikaz preko cijelog zaslona",
+        "exitFullscreen": "Izlaz iz prikaza preko cijelog zaslona",
+        "staleHint": "Nema novog očitanja više od {{minutes}} minuta"
     },
     "diagram": {
         "systemOverview": "Pregled sustava",
@@ -45,28 +55,57 @@
         "roomTemp": "Sobna temp.",
         "needed": "potrebno",
         "hot": "Polaz",
-        "return": "Povrat"
+        "return": "Povrat",
+        "flueGas": "Dimni plinovi",
+        "running": "Radi",
+        "notRunning": "Ne radi",
+        "stateHint": "Kod stanja kotla (B_STATE): {{state}}"
     },
     "chart": {
         "temperatureHistory": "Povijest temperatura",
         "boiler": "Kotao",
         "bufferTop": "Spremnik (vrh)",
         "bufferBottom": "Spremnik (dno)",
-        "room": "Sobna"
+        "room": "Sobna",
+        "flueGas": "Dimni plinovi",
+        "roomRightAxis": "Sobna (desna os)",
+        "loading": "Učitavanje povijesti…",
+        "collecting": "Prikupljanje podataka… Prva očitanja pojavit će se za nekoliko minuta.",
+        "range": {
+            "1h": "1 sat",
+            "6h": "6 sati",
+            "24h": "24 sata",
+            "7d": "7 dana"
+        }
     },
     "log": {
         "systemEvents": "Sistemski događaji",
         "allEvents": "Svi događaji",
-        "errorsOnly": "Samo greške",
-        "warnings": "Upozorenja",
         "code": "Kod",
         "description": "Opis",
         "start": "Početak",
         "end": "Kraj",
-        "viewAll": "Prikaži svih {{count}} događaja"
+        "viewAll": "Prikaži svih {{count}} događaja",
+        "filter": "Filtriraj događaje",
+        "serviceCodes": "Servisni kodovi",
+        "stateChanges": "Stanje kotla",
+        "burnStarted": "Početak loženja ({{from}} → {{to}})",
+        "burnEnded": "Kraj loženja ({{from}} → {{to}})",
+        "stateChanged": "Promjena stanja ({{from}} → {{to}})",
+        "codeActive": "{{register}} = {{value}} (kod nije dekodiran)",
+        "noEvents": "Nema događaja u odabranom razdoblju.",
+        "showLess": "Prikaži manje"
     },
     "pump": {
-        "pumpActivity": "Aktivnost pumpi"
+        "pumpActivity": "Aktivnost pumpi",
+        "noPumps": "Nema podataka o pumpama u odabranom razdoblju.",
+        "onShare": "uključena {{percent}}% vremena",
+        "names": {
+            "p1": "Pumpa P1",
+            "p2": "Pumpa P2",
+            "p3": "Pumpa P3",
+            "pc1": "Pumpa kruga grijanja 1"
+        }
     },
     "furnace": {
         "furnaceStatus": "Status peći",

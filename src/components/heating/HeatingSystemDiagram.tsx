@@ -1,20 +1,25 @@
 import { Flame } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatValue, formatWithUnit } from "@/lib/format";
 
+/** All numeric values are null when missing or the sensor is not connected (-55); shown as "—". */
 interface HeatingSystemDiagramProps {
-  boilerTemp: number;
-  bufferTankTopTemp: number;
-  bufferTankBottomTemp: number;
-  radiatorSupplyTemp: number;
-  radiatorReturnTemp: number;
-  roomTemp: number;
-  roomTempSetting: number;
-  roomTempCorrection: number;
+  boilerTemp: number | null;
+  flueGasTemp: number | null;
+  bufferTankTopTemp: number | null;
+  bufferTankBottomTemp: number | null;
+  radiatorSupplyTemp: number | null;
+  radiatorReturnTemp: number | null;
+  roomTemp: number | null;
+  roomTempSetting: number | null;
+  roomTempCorrection: number | null;
+  /** Raw B_STATE value */
+  boilerState: string | null;
   isBoilerRunning: boolean;
   isPump1Running: boolean;
   isPump2Running: boolean;
-  fanSpeed?: number;
-  oxygenLevel?: number;
+  fanSpeed: number | null;
+  oxygenLevel: number | null;
 }
 
 // Pump component
@@ -66,6 +71,7 @@ function Pump({
 
 export function HeatingSystemDiagram({
   boilerTemp,
+  flueGasTemp,
   bufferTankTopTemp,
   bufferTankBottomTemp,
   radiatorSupplyTemp,
@@ -73,13 +79,19 @@ export function HeatingSystemDiagram({
   roomTemp,
   roomTempSetting,
   roomTempCorrection,
+  boilerState,
   isBoilerRunning,
   isPump1Running,
   isPump2Running,
-  fanSpeed = 5.0,
-  oxygenLevel = 8.3,
+  fanSpeed,
+  oxygenLevel,
 }: HeatingSystemDiagramProps) {
   const { t } = useTranslation();
+
+  const roomTarget =
+    roomTempSetting !== null ? roomTempSetting + (roomTempCorrection ?? 0) : null;
+  const roomDeficit =
+    roomTarget !== null && roomTemp !== null && roomTemp < roomTarget ? roomTarget - roomTemp : null;
 
   return (
     <div className="glass-card p-4 sm:p-6">
@@ -196,20 +208,33 @@ export function HeatingSystemDiagram({
             {/* Boiler temp */}
             <div className="text-center">
               <div className={`text-xl sm:text-2xl font-bold ${isBoilerRunning ? "text-heating" : "text-foreground"}`}>
-                {boilerTemp}°C
+                {formatWithUnit(boilerTemp, "°C")}
               </div>
               <div className="text-[10px] text-muted-foreground">{t("diagram.boiler")}</div>
             </div>
 
             {/* Stats */}
             <div className="mt-2 pt-2 border-t border-border/50 space-y-1">
+              <div
+                className="flex justify-between gap-1 text-[10px]"
+                title={t("diagram.stateHint", { state: boilerState ?? t("common.unknown") })}
+              >
+                <span className={isBoilerRunning ? "text-heating" : "text-muted-foreground"}>
+                  {isBoilerRunning ? t("diagram.running") : t("diagram.notRunning")}
+                </span>
+                <span className="font-mono truncate text-foreground">{boilerState ?? t("common.unknown")}</span>
+              </div>
+              <div className="flex justify-between text-[10px]">
+                <span className="text-muted-foreground">{t("diagram.flueGas")}</span>
+                <span className="text-foreground">{formatWithUnit(flueGasTemp, "°C", 0)}</span>
+              </div>
               <div className="flex justify-between text-[10px]">
                 <span className="text-muted-foreground">{t("diagram.fan")}</span>
-                <span className="text-foreground">{fanSpeed}%</span>
+                <span className="text-foreground">{formatWithUnit(fanSpeed, "%")}</span>
               </div>
               <div className="flex justify-between text-[10px]">
                 <span className="text-muted-foreground">O₂</span>
-                <span className="text-foreground">{oxygenLevel}%</span>
+                <span className="text-foreground">{formatWithUnit(oxygenLevel, "%")}</span>
               </div>
             </div>
           </div>
@@ -228,7 +253,7 @@ export function HeatingSystemDiagram({
 
             {/* Top temp */}
             <div className="absolute top-2 left-0 right-0 text-center">
-              <div className="text-base sm:text-lg font-bold text-heating">{bufferTankTopTemp}°C</div>
+              <div className="text-base sm:text-lg font-bold text-heating">{formatWithUnit(bufferTankTopTemp, "°C")}</div>
             </div>
 
             {/* Tank label */}
@@ -241,7 +266,7 @@ export function HeatingSystemDiagram({
 
             {/* Bottom temp */}
             <div className="absolute bottom-2 left-0 right-0 text-center">
-              <div className="text-base sm:text-lg font-bold text-cooling">{bufferTankBottomTemp}°C</div>
+              <div className="text-base sm:text-lg font-bold text-cooling">{formatWithUnit(bufferTankBottomTemp, "°C")}</div>
             </div>
           </div>
         </div>
@@ -264,32 +289,32 @@ export function HeatingSystemDiagram({
               ))}
             </div>
             <div className="flex justify-between text-[9px] px-0.5">
-              <span className="text-heating">{radiatorSupplyTemp}°</span>
-              <span className="text-cooling">{radiatorReturnTemp}°</span>
+              <span className="text-heating">{formatWithUnit(radiatorSupplyTemp, "°")}</span>
+              <span className="text-cooling">{formatWithUnit(radiatorReturnTemp, "°")}</span>
             </div>
           </div>
 
           {/* Room temperature */}
           <div className="rounded-xl border-2 border-primary bg-card p-2 sm:p-3 text-center shadow-lg">
-            <div className="text-xl sm:text-2xl font-bold text-foreground">{roomTemp}°C</div>
+            <div className="text-xl sm:text-2xl font-bold text-foreground">{formatWithUnit(roomTemp, "°C")}</div>
             <div className="text-[10px] text-muted-foreground">{t("diagram.roomTemp")}</div>
 
             <div className="flex flex-col items-center justify-center gap-0.5 mt-2 pt-2 border-t border-border/50 text-[10px]">
               <span className="text-muted-foreground font-medium">{t("common.target")}</span>
               <div className="flex items-center gap-1">
-                <span>{roomTempSetting}°</span>
+                <span>{formatWithUnit(roomTempSetting, "°")}</span>
                 <span className="text-muted-foreground">+</span>
-                <span className={roomTempCorrection > 0 ? "text-heating" : roomTempCorrection < 0 ? "text-cooling" : ""}>
-                  {roomTempCorrection}°
+                <span className={(roomTempCorrection ?? 0) > 0 ? "text-heating" : (roomTempCorrection ?? 0) < 0 ? "text-cooling" : ""}>
+                  {formatWithUnit(roomTempCorrection, "°")}
                 </span>
                 <span className="text-muted-foreground">=</span>
-                <span className="text-primary font-bold">{(roomTempSetting + roomTempCorrection).toFixed(1)}°C</span>
+                <span className="text-primary font-bold">{formatWithUnit(roomTarget, "°C")}</span>
               </div>
             </div>
 
-            {roomTemp < (roomTempSetting + roomTempCorrection) && (
+            {roomDeficit !== null && (
               <div className="mt-1 text-[9px] text-heating animate-pulse font-medium">
-                +{(roomTempSetting + roomTempCorrection - roomTemp).toFixed(1)}° {t("diagram.needed")}
+                +{formatValue(roomDeficit)}° {t("diagram.needed")}
               </div>
             )}
           </div>
