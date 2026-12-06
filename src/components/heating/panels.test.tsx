@@ -67,7 +67,7 @@ describe("heating panels", () => {
     expect(screen.getAllByText("SP2").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Stabilising").length).toBeGreaterThan(0);
     expect(screen.getByText("2460 rpm", { selector: "dd" })).toBeInTheDocument();
-    expect(screen.getByText(/W11 since/)).toBeInTheDocument();
+    expect(screen.getByText(/Out of fuel \(W11\) since/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Buffer" }));
     expect(screen.getByText("≈ 47 %")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Heating" }));
@@ -80,7 +80,7 @@ describe("heating panels", () => {
     fireEvent.click(screen.getByRole("button", { name: "Manuals and code reference" }));
     const links = screen.getAllByRole("link");
     expect(links).toHaveLength(2);
-    expect(links[0].getAttribute("href")).toMatch(/regulacija-tehnicke-upute\.pdf$/);
-    expect(screen.getByText("E23")).toBeInTheDocument();
+    expect(links[0].getAttribute("href")).toMatch(/centrometal\.hr\/.*BioTec-L-regulacija-HR\.pdf/);
+    expect(screen.getByText("E29")).toBeInTheDocument();
   });
 });

@@ -204,7 +204,7 @@
         "errors": "Greške",
         "warnings": "Upozorenja",
         "info": "Informacije",
-        "source": "Kodovi su preuzeti iz uputa za regulaciju. Web portal javlja vlastite registre upozorenja (W11, W12…) koji nisu navedeni u uputama.",
+        "source": "Kodovi su preuzeti iz uputa proizvođača za regulaciju (izdanje 11/2025, softver v2.46).",
         "close": "Zatvori"
     }
 }

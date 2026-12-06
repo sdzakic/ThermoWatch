@@ -10,7 +10,7 @@ import {
   type BoilerStatusView,
 } from "@/lib/boilerStatus";
 import { formatValue, formatWithUnit, NO_VALUE } from "@/lib/format";
-import { describeState } from "@/lib/codes";
+import { describeState, describeWarning } from "@/lib/codes";
 import type { HistoryPoint } from "@/lib/history";
 import type { HistoryNumericField } from "../../../shared/types/history";
 import { Sparkline } from "./Sparkline";
@@ -309,18 +309,20 @@ export function SystemOverview({ status: s, points, rangeLabel }: SystemOverview
           {s.boilerState && <span className="font-mono text-xs font-normal opacity-80">{s.boilerState}</span>}
         </span>
         {stateMeaning && <span className="hidden text-xs text-muted-foreground md:inline">{stateMeaning}</span>}
-        {activeWarnings.map((w) => (
-          <span
-            key={w.code}
-            title={t("overview.warningHint", { raw: w.raw })}
-            className="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 px-3 py-1 text-xs font-medium text-destructive"
-          >
-            <AlertTriangle className="h-3.5 w-3.5" />
-            {w.at === null
-              ? w.code
-              : t("overview.warningSince", { code: w.code, time: format(w.at, "dd.MM. HH:mm") })}
-          </span>
-        ))}
+        {activeWarnings.map((w) => {
+          const meaning = describeWarning(w.code, i18n.language);
+          const label = meaning ? `${meaning.split(" — ")[0]} (${w.code})` : w.code;
+          return (
+            <span
+              key={w.code}
+              title={[meaning, t("overview.warningHint", { raw: w.raw })].filter(Boolean).join(" · ")}
+              className="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 px-3 py-1 text-xs font-medium text-destructive"
+            >
+              <AlertTriangle className="h-3.5 w-3.5" />
+              {w.at === null ? label : t("overview.warningSince", { code: label, time: format(w.at, "dd.MM. HH:mm") })}
+            </span>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_19rem]">

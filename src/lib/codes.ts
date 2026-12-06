@@ -1,18 +1,19 @@
 /**
  * Boiler state, error, warning and information codes for the Centrometal BioTec-L,
- * taken from the manufacturer's "Tehničke upute — REGULACIJA BioTec-L" manual
- * (sections 5 "Stanja rada" and 6.1 "Popis i uklanjanje grešaka / upozorenja").
+ * taken from the manufacturer's "Tehničke upute — Opis i korištenje regulacije kotla
+ * BioTec-L" (TU-R-BT-L-11-2025, software v2.46), sections 5 "Stanja rada" and
+ * 6.1 "Popis i uklanjanje grešaka / upozorenja".
  * English texts are translations of the Croatian originals.
  */
 
 export const MANUALS = [
     {
         id: "control",
-        url: "https://www.ikoma.hr/Content/product/document/centrometal-bio-tec-l-regulacija-tehnicke-upute.pdf",
+        url: "https://www.centrometal.hr/_SHOP/files/products/BioTec-L/HR/BioTec-L-regulacija-HR.pdf?id=19560",
     },
     {
         id: "boiler",
-        url: "https://www.ikoma.hr/Content/product/document/centrometal-bio-tec-l-piroliza-tehnicke-upute.pdf",
+        url: "https://www.centrometal.hr/_SHOP/files/products/BioTec-L/HR/BioTec-L-kotao-HR.pdf?id=23530",
     },
 ] as const;
 
@@ -68,20 +69,16 @@ export const ERROR_CODES: Record<string, Text> = {
     E12: { en: "Communication fault with the main board", hr: "Greška komunikacije s matičnom pločom" },
     E13: { en: "Communication fault with the sensor board", hr: "Greška komunikacije s pločom senzora" },
     E14: { en: "Lambda probe fault — intervention mode", hr: "Greška lambda sonde — interventni način rada" },
-    E16: { en: "Communication fault with CMREG", hr: "Greška komunikacije s CMREG" },
-    E17: { en: "Flow sensor, circuit 1+ (CM2K)", hr: "Osjetnik reg. 1+ krug (CM2K)" },
-    E18: { en: "Room corrector, circuit 1+ (CM2K)", hr: "Korektor reg. 1+ krug (CM2K)" },
-    E19: { en: "Flow sensor, circuit 2+ (CM2K) — its pump does not run", hr: "Osjetnik reg. 2+ krug (CM2K) — pumpa kruga ne radi" },
-    E20: { en: "Room corrector, circuit 2+ (CM2K)", hr: "Korektor reg. 2+ krug (CM2K)" },
+    E16: { en: "Communication fault with CM2K (circuits 1+ and 2+)", hr: "Greška komunikacije s CM2K (1+ i 2+)" },
+    E17: { en: "Flow sensor, CM2K circuit 1+", hr: "Osjetnik CM2K, 1+ krug" },
+    E18: { en: "Room corrector, CM2K circuit 1+ — its pump follows the heating curve", hr: "Korektor CM2K, 1+ krug — pumpa kruga radi prema krivulji grijanja" },
+    E19: { en: "Flow sensor, CM2K circuit 2+ — its pump does not run", hr: "Osjetnik CM2K, 2+ krug — pumpa kruga ne radi" },
+    E20: { en: "Room corrector, CM2K circuit 2+ — its pump follows the heating curve", hr: "Korektor CM2K, 2+ krug — pumpa kruga radi prema krivulji grijanja" },
     E21: { en: "Firebox sensor — intervention mode", hr: "Osjetnik ložišta — interventni način rada" },
-    E23: { en: "Ignition failed, try again — boiler goes OFF", hr: "Potpala nije uspjela, pokušajte ponovno — kotao ide u OFF" },
     E24: { en: "Room corrector fault — boiler runs normally", hr: "Greška sobnog korektora — kotao radi normalno" },
-    E25: {
-        en: "Fan switched off, flue gas too hot — close the top door; boiler goes OFF",
-        hr: "Ventilator ugašen, visoka temp. dima — zatvorite gornja vrata; kotao ide u OFF",
-    },
     E26: { en: "Firebox sensor disconnected — intervention mode", hr: "Osjetnik ložišta otkačen — interventni način rada" },
     E27: { en: "Hydraulic separator sensor — boiler runs normally", hr: "Osjetnik hidrauličke skretnice — kotao radi normalno" },
+    E29: { en: "Communication fault with the WiFi box — boiler runs normally", hr: "Greška komunikacije s WiFi — kotao radi normalno" },
 };
 
 export const WARNING_CODES: Record<string, Text> = {
@@ -92,6 +89,14 @@ export const WARNING_CODES: Record<string, Text> = {
     W5: { en: "Intervention mode — running without the lambda probe", hr: "Interventni rad — bez lambda sonde" },
     W6: { en: "Intervention mode — running without the flue gas sensor", hr: "Interventni rad — bez osjetnika dimnih plinova" },
     W7: { en: "Intervention mode — running without the fan speed sensor", hr: "Interventni rad — bez brojača okretaja ventilatora" },
+    W8: { en: "Ignition failed, try again", hr: "Potpala nije uspjela, pokušajte ponovno" },
+    W9: { en: "Fan switched off, flue gas too hot — close the top door", hr: "Ventilator ugašen, visoka temp. dima — zatvorite gornja vrata" },
+    W10: { en: "Low return temperature — risk of condensation in the boiler", hr: "Niska temperatura povrata — opasnost od kondenzacije u kotlu" },
+    W11: { en: "Out of fuel", hr: "Nema goriva" },
+    W12: {
+        en: "Low buffer tank temperature — below the set temperature that allows the heating pumps to run",
+        hr: "Niska temperatura akumulacijskog spremnika — niža od podešene iznad koje je dozvoljen rad pumpi grijanja",
+    },
 };
 
 export const INFO_CODES: Record<string, Text> = {
@@ -134,4 +139,10 @@ export function describeState(raw: string | null | undefined, language: string):
     const text = STATE_CODES[base];
     if (!text) return null;
     return powerFail ? `${pick(text, language)} (${pick(POWER_FAIL_NOTE, language)})` : pick(text, language);
+}
+
+/** Description of a warning register such as "W11", or null if unknown. */
+export function describeWarning(code: string, language: string): string | null {
+    const text = WARNING_CODES[code.trim().toUpperCase()];
+    return text ? pick(text, language) : null;
 }

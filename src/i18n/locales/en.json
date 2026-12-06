@@ -204,7 +204,7 @@
         "errors": "Errors",
         "warnings": "Warnings",
         "info": "Information",
-        "source": "Codes are taken from the control unit manual. The online portal reports its own warning registers (W11, W12…), which the manual does not list.",
+        "source": "Codes are taken from the manufacturer's control unit manual (edition 11/2025, software v2.46).",
         "close": "Close"
     }
 }
