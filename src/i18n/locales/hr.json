@@ -206,5 +206,30 @@
         "info": "Informacije",
         "source": "Kodovi su preuzeti iz uputa proizvođača za regulaciju (izdanje 11/2025, softver v2.46).",
         "close": "Zatvori"
+    },
+    "energy": {
+        "title": "Energija",
+        "stored": "iskoristive topline u spremniku",
+        "ofCapacity": "od ≈ {{capacity}} kWh pri {{target}} °C",
+        "target": "Zagrijati spremnik na",
+        "lower": "Smanji željenu temperaturu",
+        "raise": "Povećaj željenu temperaturu",
+        "missing": "Još potrebno",
+        "ofWood": "Drva za loženje",
+        "reached": "Željena temperatura je postignuta",
+        "wood": "Vrsta drva",
+        "moisture": "Vlažnost drva",
+        "moistureOption": "{{pct}} % vlage",
+        "stackedM3": "prm",
+        "steady": "stabilno",
+        "powerHint": "Neto tok topline u spremnik ili iz njega u zadnjih 45 minuta",
+        "reachedIn": "Ovim tempom {{target}} °C postiže se za oko {{time}}.",
+        "lastsFor": "Ovim tempom spremljena toplina traje još oko {{time}} (do {{empty}} °C).",
+        "minutes": "{{m}} min",
+        "hoursMinutes": "{{h}} h {{m}} min",
+        "hours": "{{h}} h",
+        "hint": "Procjena za spremnik od {{volume}} l, računato od {{empty}} °C, uz iskoristivost kotla {{efficiency}} %. Toplina koju kuća troši tijekom loženja dolazi povrh toga.",
+        "woodTable": "Energija ogrjevnog drva",
+        "woodTableHint": "Neto energija pri {{pct}} % vlage. Po kilogramu su sva drva slična; po prostornom metru gusto tvrdo drvo sadrži znatno više."
     }
 }

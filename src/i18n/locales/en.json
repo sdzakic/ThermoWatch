@@ -206,5 +206,30 @@
         "info": "Information",
         "source": "Codes are taken from the manufacturer's control unit manual (edition 11/2025, software v2.46).",
         "close": "Close"
+    },
+    "energy": {
+        "title": "Energy",
+        "stored": "usable heat stored",
+        "ofCapacity": "of ≈ {{capacity}} kWh at {{target}} °C",
+        "target": "Heat buffer to",
+        "lower": "Lower desired temperature",
+        "raise": "Raise desired temperature",
+        "missing": "Still needed",
+        "ofWood": "Firewood to burn",
+        "reached": "Desired temperature reached",
+        "wood": "Wood type",
+        "moisture": "Wood moisture",
+        "moistureOption": "{{pct}} % moisture",
+        "stackedM3": "stacked m³",
+        "steady": "steady",
+        "powerHint": "Net heat flow into or out of the buffer over the last 45 minutes",
+        "reachedIn": "At this rate {{target}} °C is reached in about {{time}}.",
+        "lastsFor": "At this rate the stored heat lasts about {{time}} (down to {{empty}} °C).",
+        "minutes": "{{m}} min",
+        "hoursMinutes": "{{h}} h {{m}} min",
+        "hours": "{{h}} h",
+        "hint": "Estimate for the {{volume}} l buffer, counted from {{empty}} °C, with {{efficiency}} % boiler efficiency. Heat the house uses while burning comes on top.",
+        "woodTable": "Firewood energy",
+        "woodTableHint": "Net energy at {{pct}} % moisture. Per kilogram all woods are close; per stacked cubic metre the dense hardwoods hold far more."
     }
 }

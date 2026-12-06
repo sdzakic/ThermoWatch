@@ -13,6 +13,7 @@ import { formatValue, formatWithUnit, NO_VALUE } from "@/lib/format";
 import { describeState, describeWarning } from "@/lib/codes";
 import type { HistoryPoint } from "@/lib/history";
 import type { HistoryNumericField } from "../../../shared/types/history";
+import { EnergyPanel } from "./EnergyPanel";
 import { Sparkline } from "./Sparkline";
 
 type Part = "boiler" | "buffer" | "heating" | "pumps";
@@ -219,6 +220,7 @@ export function SystemOverview({ status: s, points, rangeLabel }: SystemOverview
           <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
             {t("overview.chargeHint", { empty: BUFFER_EMPTY_C, full: BUFFER_FULL_C })}
           </p>
+          <EnergyPanel top={s.bufferTopTemp} bottom={s.bufferBottomTemp} points={points} />
           {spark([
             { key: "tak1", color: bufferTopColor, label: t("overview.bufferTop") },
             { key: "tak2", color: bufferBottomColor, label: t("overview.bufferBottom") },

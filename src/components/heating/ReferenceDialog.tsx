@@ -2,6 +2,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { BookOpen, ExternalLink, FileText, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { CODE_GROUPS, MANUALS, codeText } from "@/lib/codes";
+import { DEFAULT_MOISTURE, WOOD_TYPES, woodKwhPerKg, woodKwhPerStackedM3 } from "@/lib/energy";
+import { formatValue } from "@/lib/format";
 
 /** Discreet header button opening the manufacturer manuals and the code reference. */
 export function ReferenceDialog() {
@@ -70,6 +72,39 @@ export function ReferenceDialog() {
                   </dl>
                 </details>
               ))}
+              <details className="group rounded-xl border border-border/60 bg-secondary/20 px-3 py-2">
+                <summary className="cursor-pointer select-none text-sm font-medium text-foreground">
+                  {t("energy.woodTable")}
+                  <span className="ml-2 text-xs font-normal text-muted-foreground">{WOOD_TYPES.length}</span>
+                </summary>
+                <table className="mt-2 w-full text-xs">
+                  <thead>
+                    <tr className="text-left text-muted-foreground">
+                      <th className="py-1 font-medium">{t("energy.wood")}</th>
+                      <th className="py-1 text-right font-medium">kWh/kg</th>
+                      <th className="py-1 text-right font-medium">kWh/{t("energy.stackedM3")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {WOOD_TYPES.map((wood) => (
+                      <tr key={wood.id} className="border-t border-border/40">
+                        <td className="py-1 font-medium text-foreground">
+                          {wood.name[i18n.language.startsWith("hr") ? "hr" : "en"]}
+                        </td>
+                        <td className="py-1 text-right tabular-nums text-muted-foreground">
+                          {formatValue(woodKwhPerKg(wood, DEFAULT_MOISTURE))}
+                        </td>
+                        <td className="py-1 text-right tabular-nums text-muted-foreground">
+                          {Math.round(woodKwhPerStackedM3(wood, DEFAULT_MOISTURE) / 10) * 10}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="mt-2 pb-1 text-[11px] leading-snug text-muted-foreground">
+                  {t("energy.woodTableHint", { pct: DEFAULT_MOISTURE })}
+                </p>
+              </details>
             </div>
             <p className="mt-4 text-[11px] leading-snug text-muted-foreground">{t("reference.source")}</p>
           </div>

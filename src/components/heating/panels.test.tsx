@@ -70,6 +70,13 @@ describe("heating panels", () => {
     expect(screen.getByText(/Out of fuel \(W11\) since/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Buffer" }));
     expect(screen.getByText("≈ 47 %")).toBeInTheDocument();
+    // 1426 l at a mean of 56 °C: (56 − 30) × 1.63 ≈ 42 kWh stored, (85 − 56) × 1.63 ≈ 47 kWh missing
+    expect(screen.getByText("≈ 42")).toBeInTheDocument();
+    expect(screen.getByText("≈ 47 kWh")).toBeInTheDocument();
+    expect(screen.getByText("≈ 13 kg")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Wood type"), { target: { value: "spruce" } });
+    fireEvent.change(screen.getByLabelText("Wood moisture"), { target: { value: "40" } });
+    expect(screen.getByText("≈ 18 kg")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Heating" }));
     expect(screen.getByText("Flow setpoint")).toBeInTheDocument();
   });
