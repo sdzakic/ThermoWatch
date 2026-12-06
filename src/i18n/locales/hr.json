@@ -102,9 +102,9 @@
         "noPumps": "Nema podataka o pumpama u odabranom razdoblju.",
         "onShare": "uključena {{percent}}% vremena",
         "names": {
-            "p1": "Pumpa P1",
-            "p2": "Pumpa P2",
-            "p3": "Pumpa P3",
+            "p1": "Pumpa kotla (P1)",
+            "p2": "Pumpa PTV (P2)",
+            "p3": "Pumpa grijanja (P3)",
             "pc1": "Pumpa kruga grijanja 1"
         }
     },
@@ -180,6 +180,31 @@
         "demand": "zahtjev",
         "warningSince": "{{code}} od {{time}}",
         "warningHint": "Sirova vrijednost: {{raw}}",
-        "below": "{{delta}}° ispod cilja"
+        "below": "{{delta}}° ispod cilja",
+        "phase": {
+            "off": "Ugašen",
+            "ignition": "Potpala",
+            "stabilising": "Stabilizacija",
+            "burning": "Gori",
+            "paused": "Pauza",
+            "embers": "Žar",
+            "doorOpen": "Vrata otvorena",
+            "shutdown": "Gašenje",
+            "unknown": "Nepoznato stanje"
+        }
+    },
+    "reference": {
+        "open": "Upute i popis kodova",
+        "title": "Upute i kodovi",
+        "manuals": "Upute proizvođača (PDF)",
+        "control": "Regulacija — tehničke upute",
+        "boiler": "Kotao — tehničke upute za ugradnju",
+        "codes": "Popis kodova",
+        "states": "Stanja rada kotla",
+        "errors": "Greške",
+        "warnings": "Upozorenja",
+        "info": "Informacije",
+        "source": "Kodovi su preuzeti iz uputa za regulaciju. Web portal javlja vlastite registre upozorenja (W11, W12…) koji nisu navedeni u uputama.",
+        "close": "Zatvori"
     }
 }

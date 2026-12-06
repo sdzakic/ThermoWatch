@@ -102,9 +102,9 @@
         "noPumps": "No pump data in the selected range.",
         "onShare": "on {{percent}}% of the time",
         "names": {
-            "p1": "Pump P1",
-            "p2": "Pump P2",
-            "p3": "Pump P3",
+            "p1": "Boiler pump (P1)",
+            "p2": "Hot water pump (P2)",
+            "p3": "Heating pump (P3)",
             "pc1": "Heating circuit 1 pump"
         }
     },
@@ -180,6 +180,31 @@
         "demand": "demand",
         "warningSince": "{{code}} since {{time}}",
         "warningHint": "Raw value: {{raw}}",
-        "below": "{{delta}}° below target"
+        "below": "{{delta}}° below target",
+        "phase": {
+            "off": "Off",
+            "ignition": "Ignition",
+            "stabilising": "Stabilising",
+            "burning": "Burning",
+            "paused": "Paused",
+            "embers": "Embers",
+            "doorOpen": "Door open",
+            "shutdown": "Shutting down",
+            "unknown": "Unknown state"
+        }
+    },
+    "reference": {
+        "open": "Manuals and code reference",
+        "title": "Manuals and codes",
+        "manuals": "Manufacturer manuals (PDF, Croatian)",
+        "control": "Control unit — technical manual",
+        "boiler": "Boiler — installation and technical manual",
+        "codes": "Code reference",
+        "states": "Boiler states",
+        "errors": "Errors",
+        "warnings": "Warnings",
+        "info": "Information",
+        "source": "Codes are taken from the control unit manual. The online portal reports its own warning registers (W11, W12…), which the manual does not list.",
+        "close": "Close"
     }
 }

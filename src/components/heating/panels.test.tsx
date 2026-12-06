@@ -20,7 +20,7 @@ const points: HistoryPoint[] = Array.from({ length: 12 }, (_, i) => ({
   t: base + i * 5 * MIN,
   tk: 60 + i, tlo: i % 4 === 0 ? null : 120, tak1: 70, tak2: 50, tsob: 21.3, fan: 30, oxy: 9, tdpl: 90, pri: 50, sec: 5,
   p1: (i % 2) as 0 | 1, p2: 0, p3: null, pc1: null,
-  state: i < 6 ? "OFF" : "GLW2", se00: "0", se01: i > 8 ? "2000000" : "0",
+  state: i < 6 ? "OFF" : "D4-4", se00: "0", se01: i > 8 ? "2000000" : "0",
 }));
 
 describe("heating panels", () => {
@@ -41,11 +41,11 @@ describe("heating panels", () => {
 
   it("renders pump timelines and log with a working filter", () => {
     render(<PumpStatus timelines={buildPumpTimelines(points, base, base + 60 * MIN)} rangeStart={base} rangeEnd={base + 60 * MIN} />);
-    expect(screen.getByText("Pump P1")).toBeInTheDocument();
-    expect(screen.queryByText("Pump P3")).toBeNull();
+    expect(screen.getByText("Boiler pump (P1)")).toBeInTheDocument();
+    expect(screen.queryByText("Heating pump (P3)")).toBeNull();
 
     render(<SystemLog events={deriveLogEvents(points)} />);
-    expect(screen.getByText(/Burn started/)).toBeInTheDocument();
+    expect(screen.getByText(/Burn started.*full power/)).toBeInTheDocument();
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "code" } });
     expect(screen.queryByText(/Burn started/)).toBeNull();
     expect(screen.getByText(/SE01 = 2000000/)).toBeInTheDocument();
@@ -65,6 +65,7 @@ describe("heating panels", () => {
 
     render(<SystemOverview status={status} points={points} rangeLabel="1 hour" />);
     expect(screen.getAllByText("SP2").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Stabilising").length).toBeGreaterThan(0);
     expect(screen.getByText("2460 rpm", { selector: "dd" })).toBeInTheDocument();
     expect(screen.getByText(/W11 since/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Buffer" }));
@@ -73,8 +74,13 @@ describe("heating panels", () => {
     expect(screen.getByText("Flow setpoint")).toBeInTheDocument();
   });
 
-  it("shows stale state in the header", () => {
+  it("shows stale state and the manuals dialog in the header", () => {
     render(<StatusHeader isConnected={false} lastUpdate="x" />);
     expect(screen.getByText("Stale data")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Manuals and code reference" }));
+    const links = screen.getAllByRole("link");
+    expect(links).toHaveLength(2);
+    expect(links[0].getAttribute("href")).toMatch(/regulacija-tehnicke-upute\.pdf$/);
+    expect(screen.getByText("E23")).toBeInTheDocument();
   });
 });

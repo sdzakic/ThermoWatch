@@ -3,6 +3,7 @@ import { AlertTriangle, Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { LogEvent, LogEventKind } from "@/lib/history";
 import { formatDateTime } from "@/lib/format";
+import { describeState } from "@/lib/codes";
 
 interface SystemLogProps {
   events: LogEvent[];
@@ -12,17 +13,20 @@ interface SystemLogProps {
 type LogFilter = "all" | LogEventKind;
 
 export function SystemLog({ events, maxEntries = 6 }: SystemLogProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [filter, setFilter] = useState<LogFilter>("all");
   const [showAll, setShowAll] = useState(false);
 
   const filtered = filter === "all" ? events : events.filter((e) => e.kind === filter);
   const displayEntries = showAll ? filtered : filtered.slice(0, maxEntries);
 
-  const describe = (event: LogEvent) =>
-    event.kind === "state"
-      ? t(`log.${event.variant}`, { from: event.from, to: event.to })
-      : t("log.codeActive", { register: event.code, value: event.value });
+  const describe = (event: LogEvent) => {
+    if (event.kind !== "state") return t("log.codeActive", { register: event.code, value: event.value });
+    const meaning = describeState(event.to, i18n.language);
+    if (event.variant === "stateChanged") return meaning ?? t("log.stateChanged", { from: event.from, to: event.to });
+    const headline = t(`log.${event.variant}`, { from: event.from, to: event.to });
+    return meaning ? `${headline} · ${meaning}` : headline;
+  };
 
   const getIcon = (event: LogEvent) =>
     event.kind === "code" ? (

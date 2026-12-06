@@ -1,5 +1,7 @@
 import {
-    isBoilerStateRunning,
+    boilerPhase,
+    phaseHasFire,
+    type BoilerPhase,
     parsePumpValue,
     parseRawValue,
     parseSensorValue,
@@ -45,6 +47,9 @@ export interface BoilerStatusView {
     secondaryAir: number | null;
     /** Raw B_STATE value, e.g. "GLW2" */
     boilerState: string | null;
+    /** Phase of the burn cycle decoded from the state code */
+    phase: BoilerPhase;
+    /** True when there is a fire in the boiler */
     isBoilerRunning: boolean;
     pumps: { p1: 0 | 1 | null; p2: 0 | 1 | null; p3: 0 | 1 | null; pc1: 0 | 1 | null };
     pumpDemand: { p1: 0 | 1 | null; p2: 0 | 1 | null; p3: 0 | 1 | null };
@@ -100,11 +105,15 @@ function flag(param: StatusParam | undefined): boolean | null {
 
 export function parseBoilerStatus(params: Params): BoilerStatusView {
     const boilerState = parseRawValue(params.B_STATE);
+    const phase = boilerPhase(boilerState);
+    const fireboxTemp = parseSensorValue(params.B_Tlo1);
+    // Door open / unknown codes say nothing about the fire: fall back to the firebox temperature.
+    const isBoilerRunning = phaseHasFire(phase) ?? (fireboxTemp !== null && fireboxTemp > 150);
     const roomTempSetting = parseSensorValue(params.C1B_Tsob);
     const roomTempCorrection = parseSensorValue(params.C1B_kor);
     return {
         boilerTemp: parseSensorValue(params.B_Tk1),
-        fireboxTemp: parseSensorValue(params.B_Tlo1),
+        fireboxTemp,
         flueGasTemp: parseSensorValue(params.B_Tdpl1),
         bufferTopTemp: parseSensorValue(params.B_Tak1_1),
         bufferBottomTemp: parseSensorValue(params.B_Tak2_1),
@@ -121,7 +130,8 @@ export function parseBoilerStatus(params: Params): BoilerStatusView {
         primaryAir: parseSensorValue(params.B_priS),
         secondaryAir: parseSensorValue(params.B_secS),
         boilerState,
-        isBoilerRunning: isBoilerStateRunning(boilerState),
+        phase,
+        isBoilerRunning,
         pumps: {
             p1: parsePumpValue(params.B_P1),
             p2: parsePumpValue(params.B_P2),

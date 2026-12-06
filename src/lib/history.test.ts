@@ -57,7 +57,9 @@ describe("shared history mapping", () => {
     expect(isNonZeroCode("00")).toBe(false);
     expect(isNonZeroCode("2000000")).toBe(true);
     expect(isBoilerStateRunning("OFF")).toBe(false);
-    expect(isBoilerStateRunning("GLW2")).toBe(true);
+    expect(isBoilerStateRunning("GLW2")).toBe(false);
+    expect(isBoilerStateRunning("D4-4")).toBe(true);
+    expect(isBoilerStateRunning("PF-SP2")).toBe(true);
   });
 });
 
@@ -120,7 +122,7 @@ describe("log events", () => {
     const pts = [
       point(0, { state: "OFF" }),
       point(5 * MIN, { state: "S1", se00: "0" }),
-      point(10 * MIN, { state: "GLW2", se00: "17" }),
+      point(10 * MIN, { state: "D4-4", se00: "17" }),
       point(15 * MIN, { state: "OFF", se00: "0", se01: "2000000" }),
     ];
     const events = deriveLogEvents(pts);

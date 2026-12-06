@@ -4,8 +4,10 @@ import {
     HISTORY_STRING_FIELDS,
     POLL_INTERVAL_MINUTES,
     SENSOR_NOT_CONNECTED,
+    boilerPhase,
     isBoilerStateRunning,
     isNonZeroCode,
+    phaseHasFire,
     type BoilerHistoryFields,
     type HistoryNumericField,
     type HistoryPumpField,
@@ -258,15 +260,20 @@ function runsOf(points: HistoryPoint[], key: keyof typeof HISTORY_STRING_FIELDS)
 export function deriveStateEvents(points: HistoryPoint[]): StateLogEvent[] {
     const runs = runsOf(points, "state");
     const events: StateLogEvent[] = [];
+    // "Top door open" says nothing about the fire, so it keeps the previous burn status.
+    const fireOf = (state: string, previous: boolean) =>
+        boilerPhase(state) === "doorOpen" ? previous : (phaseHasFire(boilerPhase(state)) ?? isBoilerStateRunning(state));
+    let wasRunning = runs.length ? fireOf(runs[0].value, false) : false;
     for (let i = 1; i < runs.length; i++) {
         const from = runs[i - 1].value;
         const to = runs[i].value;
-        const wasRunning = isBoilerStateRunning(from);
-        const isRunning = isBoilerStateRunning(to);
+        const isRunning = fireOf(to, wasRunning);
+        const variant = !wasRunning && isRunning ? "burnStarted" : wasRunning && !isRunning ? "burnEnded" : "stateChanged";
+        wasRunning = isRunning;
         events.push({
             id: `state-${runs[i].start}`,
             kind: "state",
-            variant: !wasRunning && isRunning ? "burnStarted" : wasRunning && !isRunning ? "burnEnded" : "stateChanged",
+            variant,
             code: to,
             from,
             to,

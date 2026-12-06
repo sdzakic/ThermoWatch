@@ -126,14 +126,70 @@ export function toHistoryFields(params: ParamLookup): BoilerHistoryFields {
     return out as BoilerHistoryFields;
 }
 
+/** Coarse phase of the burn cycle, from the state list in the BioTec-L control manual. */
+export type BoilerPhase =
+    | "off"
+    | "ignition"
+    | "stabilising"
+    | "burning"
+    | "paused"
+    | "embers"
+    | "doorOpen"
+    | "shutdown"
+    | "unknown";
+
 /**
- * Whether a B_STATE value means the boiler is firing. Only "OFF" and "0" are known to
- * mean off; every other non-empty value is treated as running.
+ * Maps a raw B_STATE value (e.g. "D4-4", "PF-GLW2") to its phase. A "PF-" prefix
+ * (state after a power failure) and the portal's undocumented "-N" suffix are ignored.
+ */
+export function boilerPhase(state: string | null | undefined): BoilerPhase {
+    if (state === null || state === undefined) return "unknown";
+    let s = state.trim().toUpperCase();
+    if (s === "" ) return "unknown";
+    if (s === "PF-ON") return "ignition";
+    if (s.startsWith("PF-")) s = s.slice(3);
+    const base = s.split("-")[0];
+    if (base === "OFF" || base === "0") return "off";
+    if (base === "OFF1") return "shutdown";
+    if (base === "S0" || base === "S1") return "ignition";
+    if (base === "SP1" || base === "SP2") return "stabilising";
+    if (base === "SD4" || /^D[1-4]$/.test(base) || base === "GLW4") return "burning";
+    if (/^DIF[1-4]$/.test(base)) return "paused";
+    if (/^GLW[1-3]$/.test(base)) return "embers";
+    if (base === "DOP0") return "doorOpen";
+    return "unknown";
+}
+
+/**
+ * Whether a phase means there is a fire in the boiler. Returns null for phases that
+ * say nothing about it (top door open, unrecognised code).
+ */
+export function phaseHasFire(phase: BoilerPhase): boolean | null {
+    switch (phase) {
+        case "ignition":
+        case "stabilising":
+        case "burning":
+        case "paused":
+            return true;
+        case "off":
+        case "embers":
+        case "shutdown":
+            return false;
+        default:
+            return null;
+    }
+}
+
+/**
+ * Whether a B_STATE value means the boiler is firing. Ember keeping (GLW1–3), OFF and
+ * shutdown are not; an unrecognised non-empty code is treated as firing.
  */
 export function isBoilerStateRunning(state: string | null | undefined): boolean {
-    if (state === null || state === undefined) return false;
-    const s = state.trim().toUpperCase();
-    return s !== "" && s !== "OFF" && s !== "0";
+    const phase = boilerPhase(state);
+    const fire = phaseHasFire(phase);
+    if (fire !== null) return fire;
+    if (phase === "doorOpen") return false;
+    return state !== null && state !== undefined && state.trim() !== "";
 }
 
 /** Whether a service code register holds a non-zero value. */

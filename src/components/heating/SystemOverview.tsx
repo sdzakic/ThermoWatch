@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent, type ReactNode } from "react";
-import { AlertTriangle, Flame, Power } from "lucide-react";
+import { AlertTriangle, DoorOpen, Flame, Power, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import {
@@ -10,6 +10,7 @@ import {
   type BoilerStatusView,
 } from "@/lib/boilerStatus";
 import { formatValue, formatWithUnit, NO_VALUE } from "@/lib/format";
+import { describeState } from "@/lib/codes";
 import type { HistoryPoint } from "@/lib/history";
 import type { HistoryNumericField } from "../../../shared/types/history";
 import { Sparkline } from "./Sparkline";
@@ -135,8 +136,18 @@ function OnOff({ on }: { on: 0 | 1 | boolean | null }) {
 // ── Main component ──────────────────────────────────────────────────────
 
 export function SystemOverview({ status: s, points, rangeLabel }: SystemOverviewProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [selected, setSelected] = useState<Part>("boiler");
+
+  const phaseLabel = t(`overview.phase.${s.phase}`);
+  const stateMeaning = describeState(s.boilerState, i18n.language);
+  const PhaseIcon = s.phase === "doorOpen" ? DoorOpen : s.phase === "embers" ? Sparkles : s.isBoilerRunning ? Flame : Power;
+  const phaseTone =
+    s.phase === "doorOpen" || s.phase === "embers"
+      ? "bg-heating/10 text-heating"
+      : s.isBoilerRunning
+        ? "bg-heating/15 text-heating"
+        : "bg-idle/15 text-muted-foreground";
 
   const boilerLoopOn = s.pumps.p1 === 1;
   const heatingLoopOn = s.pumps.p3 === 1 || s.pumps.pc1 === 1;
@@ -165,12 +176,13 @@ export function SystemOverview({ status: s, points, rangeLabel }: SystemOverview
               label={t("overview.state")}
               value={
                 <>
-                  {s.isBoilerRunning ? t("overview.burning") : t("overview.off")}
+                  {phaseLabel}
                   {s.boilerState && <span className="ml-1.5 font-mono text-xs text-muted-foreground">{s.boilerState}</span>}
                 </>
               }
               accent={s.isBoilerRunning ? HEAT : undefined}
             />
+            {stateMeaning && <p className="pb-1.5 text-[11px] leading-snug text-muted-foreground">{stateMeaning}</p>}
             <Row label={t("overview.boilerWater")} value={formatWithUnit(s.boilerTemp, " °C")} accent={supplyColor} />
             <Row label={t("overview.firebox")} value={formatWithUnit(s.fireboxTemp, " °C", 0)} />
             <Row label={t("overview.flueGas")} value={formatWithUnit(s.flueGasTemp, " °C", 0)} />
@@ -289,14 +301,14 @@ export function SystemOverview({ status: s, points, rangeLabel }: SystemOverview
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 sm:px-6 pt-4 sm:pt-5">
         <h3 className="text-sm font-medium text-muted-foreground">{t("diagram.systemOverview")}</h3>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${
-            s.isBoilerRunning ? "bg-heating/15 text-heating" : "bg-idle/15 text-muted-foreground"
-          }`}
+          title={stateMeaning ?? undefined}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${phaseTone}`}
         >
-          {s.isBoilerRunning ? <Flame className="h-4 w-4 so-pulse" /> : <Power className="h-4 w-4" />}
-          {s.isBoilerRunning ? t("overview.burning") : t("overview.off")}
+          <PhaseIcon className={`h-4 w-4 ${s.isBoilerRunning ? "so-pulse" : ""}`} />
+          {phaseLabel}
           {s.boilerState && <span className="font-mono text-xs font-normal opacity-80">{s.boilerState}</span>}
         </span>
+        {stateMeaning && <span className="hidden text-xs text-muted-foreground md:inline">{stateMeaning}</span>}
         {activeWarnings.map((w) => (
           <span
             key={w.code}

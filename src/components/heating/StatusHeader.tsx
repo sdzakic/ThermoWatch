@@ -3,6 +3,7 @@ import { Wifi, WifiOff, Maximize2, Minimize2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ReferenceDialog } from "./ReferenceDialog";
 
 interface StatusHeaderProps {
   systemName?: string;
@@ -63,6 +64,7 @@ export function StatusHeader({
         <LanguageSwitcher />
         <ThemeToggle />
         <span className="text-xs text-muted-foreground hidden sm:block">{lastUpdate}</span>
+        <ReferenceDialog />
         {fullscreen.supported && (
           <button
             onClick={fullscreen.toggle}
