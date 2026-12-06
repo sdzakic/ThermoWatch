@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import type { PumpSegmentStatus, PumpTimeline } from "@/lib/history";
@@ -28,6 +28,17 @@ export function PumpStatus({ timelines, rangeStart, rangeEnd, multiDay = false }
     return Array.from({ length: AXIS_TICKS }, (_, i) => format(rangeStart + i * step, multiDay ? "dd.MM." : "HH:mm"));
   }, [rangeStart, rangeEnd, multiDay]);
 
+  // Hovered position as a 0–1 share of the time range, shared by all pump bars
+  const [hover, setHover] = useState<number | null>(null);
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width === 0) return;
+    setHover(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)));
+  };
+  const hoverTime = hover === null ? null : rangeStart + hover * (rangeEnd - rangeStart);
+  const statusAt = (pump: PumpTimeline, time: number): PumpSegmentStatus =>
+    pump.segments.find((seg) => time >= seg.start && time <= seg.end)?.status ?? "unknown";
+
   const statusLabel = (status: PumpSegmentStatus) =>
     status === "on" ? t("common.on") : status === "off" ? t("common.off") : t("common.noData");
 
@@ -53,7 +64,37 @@ export function PumpStatus({ timelines, rangeStart, rangeEnd, multiDay = false }
             ))}
           </div>
 
-          <div className="space-y-4">
+          <div
+            className="relative space-y-4 cursor-crosshair touch-none"
+            onPointerMove={onMove}
+            onPointerDown={onMove}
+            onPointerLeave={() => setHover(null)}
+          >
+            {hover !== null && hoverTime !== null && (
+              <>
+                <div
+                  className="pointer-events-none absolute inset-y-0 z-10 w-px bg-foreground/50"
+                  style={{ left: `${hover * 100}%` }}
+                />
+                <div
+                  role="status"
+                  className="pointer-events-none absolute top-0 z-20 whitespace-nowrap rounded-lg border border-border bg-card px-2 py-1.5 text-[11px] shadow-md"
+                  style={hover > 0.5 ? { right: `calc(${(1 - hover) * 100}% + 8px)` } : { left: `calc(${hover * 100}% + 8px)` }}
+                >
+                  <div className="mb-0.5 font-medium tabular-nums text-foreground">{formatShortDateTime(hoverTime)}</div>
+                  {timelines.map((pump) => {
+                    const status = statusAt(pump, hoverTime);
+                    return (
+                      <div key={pump.key} className="flex items-center gap-1.5 text-muted-foreground">
+                        <span className={`h-1.5 w-1.5 rounded-full ${statusColor[status]}`} />
+                        {t(`pump.names.${pump.key}`)}
+                        <span className="ml-auto pl-2 font-semibold text-foreground">{statusLabel(status)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
             {timelines.map((pump) => (
               <div key={pump.key}>
                 <div className="flex items-center justify-between mb-2">
@@ -72,7 +113,6 @@ export function PumpStatus({ timelines, rangeStart, rangeEnd, multiDay = false }
                       key={segment.start}
                       className={`${statusColor[segment.status]} transition-all`}
                       style={{ flexGrow: segment.end - segment.start, flexBasis: 0 }}
-                      title={`${statusLabel(segment.status)}: ${formatShortDateTime(segment.start)} – ${formatShortDateTime(segment.end)}`}
                     />
                   ))}
                 </div>
@@ -81,9 +121,12 @@ export function PumpStatus({ timelines, rangeStart, rangeEnd, multiDay = false }
           </div>
 
           {/* Time axis */}
-          <div className="flex justify-between mt-2 text-[10px] text-muted-foreground">
+          <div className="mt-1 flex justify-between">
             {axisLabels.map((label, i) => (
-              <span key={i}>{label}</span>
+              <span key={i} className="flex flex-col items-center text-[10px] tabular-nums text-muted-foreground first:items-start last:items-end">
+                <span className="h-1.5 w-px bg-border" />
+                {label}
+              </span>
             ))}
           </div>
         </>
